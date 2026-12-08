@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMR CARS | Premium Otomotiv & Galeri - Ankara</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Kaydırma Çubuğu (Aydınlık Tema) */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1d4ed8;
+        }
+        
+        .glass-panel-light {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+
+        .hero-light-overlay {
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.92) 60%, #ffffff 100%);
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- Bildirim Toast Kutusu (alert() yerine) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Üst Kurumsal İletişim Şeridi -->
+    <div class="bg-slate-900 text-slate-200 text-xs py-2 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-location-dot text-blue-400"></i>
+                    <span>Kurgusal Mah. Hayali Bulvarı No: 999, Çankaya / Ankara</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="copyPhone()" class="hover:text-blue-400 transition-colors flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-phone text-blue-400"></i>
+                    <span>0 (312) 000 00 00</span>
+                </button>
+                <span class="text-slate-600 hidden sm:inline">|</span>
+                <span class="hidden sm:inline text-slate-300">0 (500) 000 00 00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Navigasyon -->
+    <header class="sticky top-0 z-50 glass-panel-light border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Marka & Logo -->
+                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-gauge-high text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-extrabold text-2xl tracking-wider text-slate-900">EMR</span>
+                            <span class="font-display font-extrabold text-2xl tracking-wider text-blue-600">CARS</span>
+                        </div>
+                        <p class="text-[10px] uppercase tracking-[0.22em] text-slate-500 font-semibold -mt-1">Premium Otomotiv • Ankara</p>
+                    </div>
+                </a>
+
+                <!-- Masaüstü Menü -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <button onclick="setQuickCategory('all')" id="nav-all" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-blue-600 bg-blue-50 transition-all">
+                        Vitrin
+                    </button>
+                    <button onclick="setQuickCategory('Sıfır')" id="nav-sifir" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all">
+                        Sıfır Araçlar
+                    </button>
+                    <button onclick="setQuickCategory('İkinci El')" id="nav-ikinciel" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all">
+                        İkinci El
+                    </button>
+                    <button onclick="toggleFavoritesView()" id="nav-fav" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-heart text-rose-500"></i>
+                        <span>Favorilerim</span>
+                        <span id="fav-badge" class="bg-slate-100 text-blue-600 text-xs font-bold px-2 py-0.5 rounded-full border border-slate-200">0</span>
+                    </button>
+                    <a href="#hakkimizda" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-all">
+                        Hakkımızda & İletişim
+                    </a>
+                </nav>
+
+                <!-- Sağ Aksiyonlar -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openAddModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-blue-600/20 flex items-center gap-2 transition-all active:scale-95">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">İlan Ekle</span>
+                    </button>
+                    <!-- Mobil Menü Butonu -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:text-blue-600 border border-slate-200">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+            <button onclick="setQuickCategory('all'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-car-side mr-2 text-blue-600"></i> Vitrin (Tüm Araçlar)</span>
+            </button>
+            <button onclick="setQuickCategory('Sıfır'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-sparkles mr-2 text-emerald-600"></i> Sıfır Araçlar</span>
+            </button>
+            <button onclick="setQuickCategory('İkinci El'); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-certificate mr-2 text-sky-600"></i> İkinci El Araçlar</span>
+            </button>
+            <button onclick="toggleFavoritesView(); toggleMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-between">
+                <span><i class="fa-solid fa-heart mr-2 text-rose-500"></i> Favorilerim</span>
+                <span id="mobile-fav-badge" class="bg-slate-100 text-blue-600 text-xs font-bold px-2.5 py-0.5 rounded-full border border-slate-200">0</span>
+            </button>
+            <a href="#hakkimizda" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">
+                <i class="fa-solid fa-location-dot mr-2 text-blue-600"></i> Hakkımızda & İletişim
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Bölümü & Hızlı Arama -->
+    <section class="relative min-h-[530px] flex items-center justify-center overflow-hidden border-b border-slate-200 bg-white">
+        <!-- Arka Plan Görseli (Hafif ve ferah) -->
+        <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1920&q=85" 
+             alt="EMR Cars Lüks Spor Otomobil" 
+             onerror="this.src='https://placehold.co/1920x900/f8fafc/1e293b?text=EMR+CARS+ANKARA'"
+             class="absolute inset-0 w-full h-full object-cover object-center opacity-25">
+        <div class="absolute inset-0 hero-light-overlay"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold tracking-wide uppercase mb-5">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    Ankara Çankaya Premium Otomotiv Showroom
+                </div>
+                <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight tracking-tight mb-4">
+                    Hayalinizdeki Araca <span class="text-blue-600">EMR Cars</span> Güvencesiyle Ulaşın
+                </h1>
+                <p class="text-slate-600 text-base sm:text-lg max-w-2xl mb-8 leading-relaxed">
+                    0 km özel sipariş lüks otomobillerden ekspertiz garantili seçkin ikinci el araçlara kadar Ankara'nın en prestijli portföyünü keşfedin.
+                </p>
+            </div>
+
+            <!-- Canlı Arama & Filtreleme Paneli -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-xl shadow-slate-200/80 border border-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- Metin Arama -->
+                    <div class="lg:col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kelime / Model Ara</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Örn: Leon, M4, G20..." 
+                                   class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Durum -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Araç Durumu</label>
+                        <select id="filter-status" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors">
+                            <option value="all">Tümü (Sıfır & İkinci El)</option>
+                            <option value="Sıfır">Sıfır KM Araçlar</option>
+                            <option value="İkinci El">İkinci El Araçlar</option>
+                        </select>
+                    </div>
+
+                    <!-- Marka -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Marka</label>
+                        <select id="filter-brand" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors">
+                            <option value="all">Tüm Markalar</option>
+                        </select>
+                    </div>
+
+                    <!-- Yakıt Tipi -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Yakıt Tipi</label>
+                        <select id="filter-fuel" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors">
+                            <option value="all">Tüm Yakıt Tipleri</option>
+                            <option value="Benzin">Benzin</option>
+                            <option value="Dizel">Dizel</option>
+                            <option value="Hibrit">Hibrit</option>
+                            <option value="Elektrik">Elektrik</option>
+                        </select>
+                    </div>
+
+                    <!-- Maksimum Fiyat -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Maksimum Fiyat</label>
+                        <select id="filter-price" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors">
+                            <option value="all">Limit Yok</option>
+                            <option value="1500000">1.500.000 ₺'ye kadar</option>
+                            <option value="3000000">3.000.000 ₺'ye kadar</option>
+                            <option value="5000000">5.000.000 ₺'ye kadar</option>
+                            <option value="8000000">8.000.000 ₺'ye kadar</option>
+                            <option value="15000000">15.000.000 ₺'ye kadar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Hızlı İstatistik ve Sıfırlama Barı -->
+                <div class="mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span><i class="fa-solid fa-shield-halved text-blue-600 mr-1.5"></i>TSE Belgeli Ekspertiz Garantisi</span>
+                        <span><i class="fa-solid fa-handshake text-blue-600 mr-1.5"></i>Takas & Kredi Desteği</span>
+                        <span><i class="fa-solid fa-bolt text-blue-600 mr-1.5"></i>Aynı Gün Noter Devri</span>
+                    </div>
+                    <button onclick="resetAllFilters()" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-rotate-left"></i> Filtreleri Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- İlan Vitrini Bölümü -->
+    <main id="vitrin" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 bg-white">
+        <!-- Üst Araç Sayısı & Sıralama Barı -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <h2 id="vitrin-title" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-3">
+                    <span>Güncel Araç Portföyü</span>
+                    <span id="car-count" class="text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full">10 Araç</span>
+                </h2>
+                <p id="vitrin-subtitle" class="text-sm text-slate-500 mt-1">Showroomumuzda hazır bulunan sıfır ve ikinci el seçkin araçlar.</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <label for="sort-select" class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">Sırala:</label>
+                <select id="sort-select" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 focus:border-blue-600 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-medium outline-none">
+                    <option value="default">Önerilen Sıralama</option>
+                    <option value="price-asc">Fiyata Göre (En Düşük)</option>
+                    <option value="price-desc">Fiyata Göre (En Yüksek)</option>
+                    <option value="year-desc">Yıla Göre (En Yeni)</option>
+                    <option value="km-asc">Kilometreye Göre (En Düşük)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Araç Kartları Grid -->
+        <div id="cars-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            <!-- JavaScript ile dinamik olarak doldurulacak -->
+        </div>
+
+        <!-- Sonuç Bulunamadı Durumu -->
+        <div id="empty-state" class="hidden text-center py-20 bg-slate-50 rounded-3xl border border-slate-200">
+            <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-car-burst"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Aradığınız Kriterlere Uygun Araç Bulunamadı</h3>
+            <p class="text-slate-500 text-sm max-w-md mx-auto mb-6">Filtre seçeneklerini genişleterek veya sıfırlayarak showroomumuzdaki diğer seçkin modelleri inceleyebilirsiniz.</p>
+            <button onclick="resetAllFilters()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow-md shadow-blue-600/20">
+                Tüm Araçları Göster
+            </button>
+        </div>
+    </main>
+
+    <!-- Hakkımızda & İletişim Bölümü -->
+    <section id="hakkimizda" class="border-t border-slate-200 bg-slate-50 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <span class="text-blue-600 text-xs font-extrabold uppercase tracking-[0.2em]">Kurumsal • Ankara</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">
+                        Otomotiv Tutkusunu Güvenle Buluşturan Adres: <span class="text-blue-600">EMR CARS</span>
+                    </h2>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                        Ankara Çankaya lokasyonunda hizmet veren <strong>EMR Cars</strong>, lüks segment sıfır kilometre ithal araçlar ve geçmişi şeffaf, detaylı ekspertizden geçmiş düşük kilometreli ikinci el otomobiller konusunda uzmanlaşmıştır.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl font-extrabold text-blue-600 mb-1">100%</div>
+                            <div class="text-xs text-slate-600 font-semibold">Şeffaf Ekspertiz & Tramer Garantisi</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl font-extrabold text-blue-600 mb-1">850+</div>
+                            <div class="text-xs text-slate-600 font-semibold">Mutlu Müşteri & Sorunsuz Teslimat</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-2xl font-extrabold text-blue-600 mb-1">24 Saat</div>
+                            <div class="text-xs text-slate-600 font-semibold">Hızlı Finansman & Takas Değerleme</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- İletişim Kartı (Kurgusal / Olmayan Adres & Telefon) -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg shadow-slate-200/60">
+                    <h3 class="font-display text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
+                        <i class="fa-solid fa-building text-blue-600"></i> Merkez Showroom İletişim
+                    </h3>
+                    <ul class="space-y-4 text-sm text-slate-700">
+                        <li class="flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 border border-blue-100">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900">Adres (Temsili)</p>
+                                <p class="text-slate-600">Kurgusal Mah. Hayali Bulvarı No: 999, Çankaya / Ankara</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 border border-blue-100">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900">Satış & Danışma Hattı</p>
+                                <p class="text-slate-600">0 (312) 000 00 00 • 0 (500) 000 00 00</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5 border border-blue-100">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900">Çalışma Saatleri</p>
+                                <p class="text-slate-600">Pazartesi - Cumartesi: 09:00 - 19:30 | Pazar: 11:00 - 17:00</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-8 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-slate-900 text-sm">EMR CARS</span>
+                <span>© 2026 Tüm Hakları Saklıdır.</span>
+            </div>
+            <p class="text-center sm:text-right">Kurgusal Mah. Hayali Bulvarı No: 999, Çankaya / Ankara • Tel: 0 (312) 000 00 00</p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- DETAYLI İLAN İNCELEME MODALI               -->
+    <!-- ========================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-white border border-slate-200 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl relative">
+                <!-- Kapat Butonu -->
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-blue-600 text-slate-800 hover:text-white flex items-center justify-center transition-colors border border-slate-200 shadow-md">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+
+                <div id="detail-modal-content">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- YENİ İLAN EKLEME MODALI                     -->
+    <!-- ========================================== -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+        <div class="min-h-full flex items-center justify-center">
+            <div class="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
+                    <div>
+                        <h3 class="font-display text-2xl font-extrabold text-slate-900">Yeni Araç İlanı Oluştur</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">EMR Cars vitrinine sıfır veya ikinci el araç ekleyin.</p>
+                    </div>
+                    <button onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="add-car-form" onsubmit="handleAddCar(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Araç Durumu *</label>
+                            <select id="new-status" onchange="toggleNewKmInput()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                                <option value="İkinci El">İkinci El</option>
+                                <option value="Sıfır">Sıfır KM</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Marka *</label>
+                            <input type="text" id="new-brand" required placeholder="Örn: BMW, Audi, Mercedes-Benz" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Model & Paket *</label>
+                            <input type="text" id="new-model" required placeholder="Örn: 520i M Sport" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Fiyat (₺) *</label>
+                            <input type="number" id="new-price" required min="100000" step="5000" placeholder="Örn: 2850000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Model Yılı *</label>
+                            <input type="number" id="new-year" required min="1990" max="2027" value="2024" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Kilometre *</label>
+                            <input type="number" id="new-km" required min="0" value="45000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Yakıt *</label>
+                            <select id="new-fuel" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                                <option value="Benzin">Benzin</option>
+                                <option value="Dizel">Dizel</option>
+                                <option value="Hibrit">Hibrit</option>
+                                <option value="Elektrik">Elektrik</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Vites *</label>
+                            <select id="new-transmission" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                                <option value="Otomatik">Otomatik</option>
+                                <option value="Manuel">Manuel</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Motor Gücü (HP)</label>
+                            <input type="text" id="new-hp" value="170 HP" placeholder="Örn: 170 HP" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Renk</label>
+                            <input type="text" id="new-color" value="Metalik Siyah" placeholder="Örn: Beyaz" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Konum</label>
+                            <input type="text" id="new-location" value="Ankara / Çankaya" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Araç Görsel URL (Boş bırakılırsa otomatik lüks araç görseli atanır)</label>
+                        <input type="url" id="new-image" placeholder="https://images.unsplash.com/..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Ekspertiz / Donanım Açıklaması *</label>
+                        <textarea id="new-report" rows="2" required placeholder="Örn: Hatasız, boyasız, tramersiz. Yetkili servis bakımlı." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"></textarea>
+                    </div>
+
+                    <div class="pt-3 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeAddModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 transition-colors">
+                            Vazgeç
+                        </button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition-all">
+                            İlanı Yayınla
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Uygulama Mantığı -->
+    <script>
+        // Başlangıç Araç Veri Seti
+        let carsData = [
+            {
+                id: 1,
+                status: 'İkinci El',
+                brand: 'Seat',
+                model: 'Leon 1.6 TDI Xcellence',
+                year: 2018,
+                km: 199500,
+                price: 1085000,
+                fuel: 'Dizel',
+                transmission: 'Otomatik',
+                hp: '115 HP',
+                engine: '1598 cc',
+                drive: 'Önden Çekiş',
+                color: 'İnci Beyazı',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'Ağır Bakımları Yapılı',
+                image: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Triger seti, DSG kavrama ve tüm ağır bakımları yeni yapılmıştır. Sağ ön çamurluk boyalı, harici hatasız ve değişensizdir. Tramer kaydı sadece 4.200 ₺. Panoramik cam tavan, LED farlar ve anahtarsız giriş mevcuttur.'
+            },
+            {
+                id: 2,
+                status: 'İkinci El',
+                brand: 'BMW',
+                model: '320i ED M Sport (F30)',
+                year: 2017,
+                km: 118000,
+                price: 1790000,
+                fuel: 'Benzin',
+                transmission: 'Otomatik',
+                hp: '170 HP',
+                engine: '1598 cc',
+                drive: 'Arkadan İtiş',
+                color: 'Estoril Mavi',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'Orijinal M Sport',
+                image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Yetkili servis bakımlıdır. Değişen parçası yoktur; sol arka kapıda lokal boya mevcuttur. Tramer kaydı bulunmamaktadır. Harman Kardon ses sistemi, NBT ekran, sunroof ve Recaro alcantara koltuklar.'
+            },
+            {
+                id: 3,
+                status: 'Sıfır',
+                brand: 'BMW',
+                model: '320i M Sport (G20 LCI)',
+                year: 2026,
+                km: 0,
+                price: 4250000,
+                fuel: 'Benzin',
+                transmission: 'Otomatik',
+                hp: '170 HP',
+                engine: '1597 cc',
+                drive: 'Arkadan İtiş',
+                color: 'Brooklyn Gri',
+                location: 'Ankara / Showroom',
+                badgeNote: '0 KM • Hemen Teslim',
+                image: 'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Garanti & Donanım Paketi',
+                reportDetails: '2026 Model 0 KM, faturalı ve hemen teslim. BMW Kavisli Ekran, Laser LED farlar, otonom sürüş asistanı, 360 derece kamera, elektrikli hafızalı koltuklar ve 3 yıl sınırsız kilometre üretici garantisi kapsamındadır.'
+            },
+            {
+                id: 4,
+                status: 'Sıfır',
+                brand: 'Mercedes-Benz',
+                model: 'S 400 d 4MATIC Long AMG',
+                year: 2026,
+                km: 0,
+                price: 14850000,
+                fuel: 'Dizel',
+                transmission: 'Otomatik',
+                hp: '330 HP',
+                engine: '2925 cc',
+                drive: '4MATIC (4x4)',
+                color: 'Obsidyen Siyah',
+                location: 'Ankara / Showroom',
+                badgeNote: 'VIP Makam • 0 KM',
+                image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Garanti & Donanım Paketi',
+                reportDetails: '2026 Model özel sipariş VIP paket. Arka aks yönlendirme, Burmester 4D Surround ses sistemi, arka koltuk eğlence ve masaj paketi, Digital Light far teknolojisi ve Airmatic havalı süspansiyon ile birlikte sunulmaktadır.'
+            },
+            {
+                id: 5,
+                status: 'İkinci El',
+                brand: 'BMW',
+                model: 'M4 Competition Coupe',
+                year: 2020,
+                km: 42000,
+                price: 5450000,
+                fuel: 'Benzin',
+                transmission: 'Otomatik',
+                hp: '450 HP',
+                engine: '2979 cc',
+                drive: 'Arkadan İtiş',
+                color: 'Austin Sarı',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'Koleksiyonluk Kondisyon',
+                image: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Tamamen hatasız, boyasız ve tramersizdir. Kapalı garajda muhafaza edilmiş, pist kullanımı olmamıştır. Karbon tavan, M Performance egzoz sistemi, seramik koruma ve PPF kaplama mevcuttur.'
+            },
+            {
+                id: 6,
+                status: 'Sıfır',
+                brand: 'Volkswagen',
+                model: 'Tiguan 1.5 eTSI R-Line',
+                year: 2026,
+                km: 0,
+                price: 3120000,
+                fuel: 'Hibrit',
+                transmission: 'Otomatik',
+                hp: '150 HP',
+                engine: '1498 cc',
+                drive: 'Önden Çekiş',
+                color: 'Yunus Grisi',
+                location: 'Ankara / Showroom',
+                badgeNote: 'Yeni Kasa • Mild Hybrid',
+                image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Garanti & Donanım Paketi',
+                reportDetails: 'Yeni nesil 2026 kasa 0 KM R-Line donanım. IQ.LIGHT HD Matrix farlar, 15 inç bilgi-eğlence ekranı, masaj fonksiyonlu ErgoActive spor koltuklar, adaptif şasi kontrolü (DCC Pro) ve 2 yıl + 3 yıl uzatılmış garanti.'
+            },
+            {
+                id: 7,
+                status: 'İkinci El',
+                brand: 'Audi',
+                model: 'A6 Sedan 40 TDI Quattro Design',
+                year: 2021,
+                km: 86000,
+                price: 3390000,
+                fuel: 'Dizel',
+                transmission: 'Otomatik',
+                hp: '204 HP',
+                engine: '1968 cc',
+                drive: 'Quattro (4x4)',
+                color: 'Mitolojik Siyah',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'Hatasız • Boyasız',
+                image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Tüm bakımları yetkili serviste yapılmıştır. Boya, değişen ve tramer kaydı kesinlikle yoktur. Vakumlu kapılar, Matrix LED farlar, 4 bölge dijital klima ve elektrikli bagaj kapağı.'
+            },
+            {
+                id: 8,
+                status: 'Sıfır',
+                brand: 'Porsche',
+                model: 'Taycan Performance Battery Plus',
+                year: 2026,
+                km: 0,
+                price: 9650000,
+                fuel: 'Elektrik',
+                transmission: 'Otomatik',
+                hp: '476 HP',
+                engine: 'Elektrikli (93.4 kWh)',
+                drive: 'Arkadan İtiş',
+                color: 'Carrara Beyaz',
+                location: 'Ankara / Showroom',
+                badgeNote: '0 KM • 560 km Menzil',
+                image: 'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Garanti & Donanım Paketi',
+                reportDetails: '2026 Model 0 KM Porsche Taycan. Sport Chrono paketi, panoramik sabit cam tavan, BOSE Surround ses sistemi, 21 inç Mission E Design jantlar ve 8 yıl / 160.000 km batarya garantisi ile birlikte.'
+            },
+            {
+                id: 9,
+                status: 'İkinci El',
+                brand: 'Mercedes-Benz',
+                model: 'C 200 4MATIC AMG',
+                year: 2023,
+                km: 34500,
+                price: 3480000,
+                fuel: 'Benzin',
+                transmission: 'Otomatik',
+                hp: '204 HP',
+                engine: '1496 cc',
+                drive: '4MATIC (4x4)',
+                color: 'Selenit Gri',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'Boyasız • Yetkili Bakımlı',
+                image: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Hatasız ve tramersizdir. Gece paketi, panoramik açılır cam tavan, kör nokta uyarı sistemi, kablosuz şarj ve 64 renk ambiyans aydınlatma mevcuttur.'
+            },
+            {
+                id: 10,
+                status: 'İkinci El',
+                brand: 'Volkswagen',
+                model: 'Golf 1.5 eTSI R-Line',
+                year: 2022,
+                km: 51000,
+                price: 1640000,
+                fuel: 'Hibrit',
+                transmission: 'Otomatik',
+                hp: '150 HP',
+                engine: '1498 cc',
+                drive: 'Önden Çekiş',
+                color: 'Lapiz Mavi',
+                location: 'Ankara / Çankaya',
+                badgeNote: 'R-Line • Cam Tavan',
+                image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1000&q=80',
+                reportTitle: 'Ekspertiz & Tramer Raporu',
+                reportDetails: 'Hatasız, boyasız ve değişensizdir. Tramer kaydı yoktur. Hayalet gösterge, 10 inç Discover Pro multimedya, ambiyans aydınlatma ve R-Line spor koltuklar.'
+            }
+        ];
+
+        // Uygulama Durumu (State)
+        let favorites = [];
+        let showOnlyFavorites = false;
+        let currentSelectedCar = null;
+
+        // Sayfa Yüklendiğinde Başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            populateBrandFilter();
+            applyFilters();
+        });
+
+        // Marka Filtresini Dinamik Doldur
+        function populateBrandFilter() {
+            const brandSelect = document.getElementById('filter-brand');
+            const currentVal = brandSelect.value;
+            const brands = [...new Set(carsData.map(c => c.brand))].sort();
+            
+            brandSelect.innerHTML = '<option value="all">Tüm Markalar</option>';
+            brands.forEach(brand => {
+                const option = document.createElement('option');
+                option.value = brand;
+                option.textContent = brand;
+                brandSelect.appendChild(option);
+            });
+            if (brands.includes(currentVal)) {
+                brandSelect.value = currentVal;
+            }
+        }
+
+        // Fiyat Formatlama (₺)
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('tr-TR').format(amount) + ' ₺';
+        }
+
+        // KM Formatlama
+        function formatKm(km, status) {
+            if (status === 'Sıfır' || km === 0) return '0 km';
+            return new Intl.NumberFormat('tr-TR').format(km) + ' km';
+        }
+
+        // Üst Menü Hızlı Kategori Seçimi
+        function setQuickCategory(category) {
+            showOnlyFavorites = false;
+            document.getElementById('filter-status').value = category;
+            updateNavHighlight(category === 'all' ? 'nav-all' : (category === 'Sıfır' ? 'nav-sifir' : 'nav-ikinciel'));
+            applyFilters();
+            document.getElementById('vitrin').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Favoriler Görünümünü Aç/Kapat
+        function toggleFavoritesView() {
+            showOnlyFavorites = !showOnlyFavorites;
+            if (showOnlyFavorites) {
+                updateNavHighlight('nav-fav');
+            } else {
+                const st = document.getElementById('filter-status').value;
+                updateNavHighlight(st === 'all' ? 'nav-all' : (st === 'Sıfır' ? 'nav-sifir' : 'nav-ikinciel'));
+            }
+            applyFilters();
+            document.getElementById('vitrin').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Aktif Menü Vurgusu
+        function updateNavHighlight(activeId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'bg-blue-50');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600');
+                activeBtn.classList.add('text-blue-600', 'bg-blue-50');
+            }
+        }
+
+        // Tüm Filtreleri Sıfırla
+        function resetAllFilters() {
+            showOnlyFavorites = false;
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-status').value = 'all';
+            document.getElementById('filter-brand').value = 'all';
+            document.getElementById('filter-fuel').value = 'all';
+            document.getElementById('filter-price').value = 'all';
+            document.getElementById('sort-select').value = 'default';
+            updateNavHighlight('nav-all');
+            applyFilters();
+        }
+
+        // Filtreleme ve Sıralama Motoru
+        function applyFilters() {
+            const searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('filter-status').value;
+            const brandFilter = document.getElementById('filter-brand').value;
+            const fuelFilter = document.getElementById('filter-fuel').value;
+            const priceFilter = document.getElementById('filter-price').value;
+            const sortOption = document.getElementById('sort-select').value;
+
+            let filtered = carsData.filter(car => {
+                if (showOnlyFavorites && !favorites.includes(car.id)) return false;
+                if (statusFilter !== 'all' && car.status !== statusFilter) return false;
+                if (brandFilter !== 'all' && car.brand !== brandFilter) return false;
+                if (fuelFilter !== 'all' && car.fuel !== fuelFilter) return false;
+                if (priceFilter !== 'all' && car.price > Number(priceFilter)) return false;
+                
+                if (searchQuery) {
+                    const haystack = `${car.brand} ${car.model} ${car.year} ${car.color} ${car.location} ${car.badgeNote}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
+            });
+
+            // Sıralama
+            if (sortOption === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortOption === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortOption === 'year-desc') {
+                filtered.sort((a, b) => b.year - a.year);
+            } else if (sortOption === 'km-asc') {
+                filtered.sort((a, b) => a.km - b.km);
+            }
+
+            // Başlık Güncelleme
+            const titleEl = document.getElementById('vitrin-title');
+            const subtitleEl = document.getElementById('vitrin-subtitle');
+            if (showOnlyFavorites) {
+                titleEl.innerHTML = `<span>Favori Araçlarım</span> <span class="text-sm font-bold bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1 rounded-full">${filtered.length} Araç</span>`;
+                subtitleEl.textContent = 'Beğendiğiniz ve karşılaştırmak üzere kaydettiğiniz araçlar.';
+            } else {
+                const label = statusFilter === 'Sıfır' ? 'Sıfır KM Araçlar' : (statusFilter === 'İkinci El' ? 'İkinci El Seçkin Araçlar' : 'Güncel Araç Portföyü');
+                titleEl.innerHTML = `<span>${label}</span> <span class="text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full">${filtered.length} Araç</span>`;
+                subtitleEl.textContent = 'Showroomumuzda hazır bulunan sıfır ve ikinci el seçkin araçlar.';
+            }
+
+            renderCars(filtered);
+        }
+
+        // Kartları Ekrana Bas (Aydınlık & Beyaz Kart Tasarımı)
+        function renderCars(cars) {
+            const grid = document.getElementById('cars-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (cars.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = cars.map(car => {
+                const isFav = favorites.includes(car.id);
+                const isZero = car.status === 'Sıfır';
+                const statusBadgeClass = isZero 
+                    ? 'bg-emerald-600 text-white font-extrabold border-emerald-500' 
+                    : 'bg-blue-600 text-white font-extrabold border-blue-500';
+
+                return `
+                <article class="group bg-white rounded-3xl overflow-hidden border border-slate-200 hover:border-blue-400 transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-xl hover:shadow-slate-200/80">
+                    <div>
+                        <!-- Görsel Alanı -->
+                        <div class="relative h-56 overflow-hidden bg-slate-100">
+                            <img src="${car.image}" 
+                                 alt="${car.brand} ${car.model}" 
+                                 onerror="this.src='https://placehold.co/800x500/f1f5f9/1e293b?text=${encodeURIComponent(car.brand + ' ' + car.model)}'"
+                                 class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/20"></div>
+                            
+                            <!-- Üst Rozetler -->
+                            <div class="absolute top-3.5 left-3.5 flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-lg text-[11px] uppercase tracking-wider border shadow-sm ${statusBadgeClass}">
+                                    ${isZero ? 'SIFIR KM' : 'İKİNCİ EL'}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/95 text-slate-800 shadow-sm">
+                                    ${car.year}
+                                </span>
+                            </div>
+
+                            <!-- Favori Kalp Butonu -->
+                            <button onclick="toggleFavorite(${car.id}, event)" 
+                                    title="${isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle'}"
+                                    class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-md flex items-center justify-center transition-transform active:scale-90">
+                                <i class="${isFav ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-700 hover:text-rose-500'} text-sm"></i>
+                            </button>
+
+                            <!-- Alt Kısa Not & Konum -->
+                            <div class="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-xs">
+                                <span class="text-slate-900 font-bold bg-white/95 px-2.5 py-1 rounded-lg shadow-sm">
+                                    ${car.badgeNote}
+                                </span>
+                                <span class="text-white font-medium flex items-center gap-1 bg-slate-900/75 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                                    <i class="fa-solid fa-location-dot text-blue-400 text-[10px]"></i> ${car.location.replace('Ankara / ', '')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- İçerik Alanı -->
+                        <div class="p-5">
+                            <div class="mb-3">
+                                <p class="text-xs font-extrabold uppercase tracking-wider text-blue-600">${car.brand}</p>
+                                <h3 class="font-display text-lg font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                                    ${car.model}
+                                </h3>
+                            </div>
+
+                            <!-- Teknik Özet Grid -->
+                            <div class="grid grid-cols-2 gap-2.5 py-3 border-y border-slate-100 text-xs text-slate-700">
+                                <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-100">
+                                    <i class="fa-solid fa-road text-blue-600 w-4 text-center"></i>
+                                    <span class="font-semibold">${formatKm(car.km, car.status)}</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-100">
+                                    <i class="fa-solid fa-gas-pump text-blue-600 w-4 text-center"></i>
+                                    <span class="font-semibold">${car.fuel}</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-100">
+                                    <i class="fa-solid fa-gears text-blue-600 w-4 text-center"></i>
+                                    <span class="font-semibold">${car.transmission}</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-100">
+                                    <i class="fa-solid fa-horse-head text-blue-600 w-4 text-center"></i>
+                                    <span class="font-semibold">${car.hp} • ${car.color}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fiyat ve İncele Butonu -->
+                    <div class="px-5 pb-5 pt-1 flex items-center justify-between gap-3">
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">Satış Fiyatı</span>
+                            <span class="font-display text-xl font-extrabold text-slate-900">${formatCurrency(car.price)}</span>
+                        </div>
+                        <button onclick="openDetailModal(${car.id})" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm">
+                            <span>İncele</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Favori Ekle / Çıkar
+        function toggleFavorite(carId, event) {
+            if (event) event.stopPropagation();
+            const index = favorites.indexOf(carId);
+            const car = carsData.find(c => c.id === carId);
+
+            if (index === -1) {
+                favorites.push(carId);
+                showToast(`${car.brand} ${car.model} favorilerinize eklendi.`, 'success');
+            } else {
+                favorites.splice(index, 1);
+                showToast(`${car.brand} ${car.model} favorilerinizden çıkarıldı.`, 'info');
+            }
+
+            document.getElementById('fav-badge').textContent = favorites.length;
+            document.getElementById('mobile-fav-badge').textContent = favorites.length;
+            applyFilters();
+        }
+
+        // Detaylı İnceleme Modalını Aç
+        function openDetailModal(carId) {
+            const car = carsData.find(c => c.id === carId);
+            if (!car) return;
+            currentSelectedCar = car;
+
+            const isZero = car.status === 'Sıfır';
+            const modalContent = document.getElementById('detail-modal-content');
+
+            modalContent.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Sol: Büyük Araç Görseli & Özet -->
+                    <div class="lg:col-span-6 bg-slate-50 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
+                        <div class="relative h-64 sm:h-80 lg:h-96 bg-slate-200">
+                            <img src="${car.image}" 
+                                 alt="${car.brand} ${car.model}" 
+                                 onerror="this.src='https://placehold.co/900x600/f1f5f9/1e293b?text=${encodeURIComponent(car.brand)}'"
+                                 class="w-full h-full object-cover">
+                            <div class="absolute top-4 left-4 flex gap-2">
+                                <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase shadow-sm ${isZero ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}">
+                                    ${isZero ? 'SIFIR KM' : 'İKİNCİ EL'}
+                                </span>
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold bg-white/95 text-slate-900 shadow-sm">
+                                    ${car.badgeNote}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Ekspertiz / Garanti Kutusu -->
+                        <div class="p-6 bg-slate-50 flex-1">
+                            <div class="flex items-center gap-2 text-blue-600 font-extrabold text-sm mb-2">
+                                <i class="fa-solid ${isZero ? 'fa-award' : 'fa-clipboard-check'}"></i>
+                                <span>${car.reportTitle}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                ${car.reportDetails}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sağ: Teknik Tablo & Etkileşim Formu -->
+                    <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between bg-white">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                                <span><i class="fa-solid fa-location-dot text-blue-600 mr-1"></i>${car.location}</span>
+                                <span>•</span>
+                                <span>İlan No: #EMR${1000 + car.id}</span>
+                            </div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">${car.brand} ${car.model}</h2>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 mb-5">${formatCurrency(car.price)}</div>
+
+                            <!-- Teknik Özellikler Grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-6 text-xs">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Model Yılı</span>
+                                    <span class="font-bold text-slate-900">${car.year}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Kilometre</span>
+                                    <span class="font-bold text-slate-900">${formatKm(car.km, car.status)}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Yakıt Tipi</span>
+                                    <span class="font-bold text-slate-900">${car.fuel}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Vites</span>
+                                    <span class="font-bold text-slate-900">${car.transmission}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Motor Gücü</span>
+                                    <span class="font-bold text-slate-900">${car.hp}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Motor Hacmi</span>
+                                    <span class="font-bold text-slate-900">${car.engine}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Çekiş</span>
+                                    <span class="font-bold text-slate-900">${car.drive}</span>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 col-span-2">
+                                    <span class="block text-slate-400 font-semibold mb-0.5">Dış Renk</span>
+                                    <span class="font-bold text-slate-900">${car.color}</span>
+                                </div>
+                            </div>
+
+                            <!-- Randevu / Teklif Formu -->
+                            <form onsubmit="submitInquiryForm(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-600 flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-check"></i> Test Sürüşü Randevusu / Teklif Gönder
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <input type="text" id="inq-name" required placeholder="Adınız Soyadınız" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-600">
+                                    <input type="tel" id="inq-phone" required placeholder="Telefon (0500 000 00 00)" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-600">
+                                </div>
+                                <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <select id="inq-type" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-600 flex-1">
+                                        <option value="Test Sürüşü Randevusu">Showroom Test Sürüşü (Hayali Bulvarı No: 999)</option>
+                                        <option value="Fiyat Teklifi">Nakit / Takas Fiyat Teklifi Al</option>
+                                        <option value="Görüntülü Arama">Canlı Video ile Araç İnceleme</option>
+                                    </select>
+                                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition-all whitespace-nowrap shadow-sm">
+                                        Talebi Gönder
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Alt Hızlı Arama Butonu -->
+                        <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">Satış Danışmanı: <strong class="text-slate-900">Emre Bey</strong></span>
+                            <button onclick="copyPhone()" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone-volume"></i> 0 (312) 000 00 00 (Kopyala)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Randevu / Teklif Formu Gönderimi
+        function submitInquiryForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('inq-name').value;
+            const type = document.getElementById('inq-type').value;
+            showToast(`Sayın ${name}, ${currentSelectedCar.brand} ${currentSelectedCar.model} için "${type}" talebiniz ekibimize iletildi.`, 'success');
+            closeDetailModal();
+        }
+
+        // Telefon Numarası Kopyalama (execCommand ile güvenli)
+        function copyPhone() {
+            const tempInput = document.createElement('input');
+            tempInput.value = '0 (312) 000 00 00';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Telefon numarası panoya kopyalandı: 0 (312) 000 00 00', 'info');
+        }
+
+        // Yeni İlan Modalı Kontrolleri
+        function openAddModal() {
+            document.getElementById('add-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleNewKmInput() {
+            const status = document.getElementById('new-status').value;
+            const kmInput = document.getElementById('new-km');
+            if (status === 'Sıfır') {
+                kmInput.value = 0;
+                kmInput.readOnly = true;
+                kmInput.classList.add('opacity-60');
+            } else {
+                kmInput.readOnly = false;
+                kmInput.classList.remove('opacity-60');
+            }
+        }
+
+        // Yeni Araç İlanı Ekleme İşlemi
+        function handleAddCar(e) {
+            e.preventDefault();
+            const status = document.getElementById('new-status').value;
+            const brand = document.getElementById('new-brand').value.trim();
+            const model = document.getElementById('new-model').value.trim();
+            const price = Number(document.getElementById('new-price').value);
+            const year = Number(document.getElementById('new-year').value);
+            const km = status === 'Sıfır' ? 0 : Number(document.getElementById('new-km').value);
+            const fuel = document.getElementById('new-fuel').value;
+            const transmission = document.getElementById('new-transmission').value;
+            const hp = document.getElementById('new-hp').value.trim() || '150 HP';
+            const color = document.getElementById('new-color').value.trim() || 'Siyah';
+            const location = document.getElementById('new-location').value.trim() || 'Ankara / Çankaya';
+            const customImage = document.getElementById('new-image').value.trim();
+            const reportDetails = document.getElementById('new-report').value.trim();
+
+            const fallbackImages = [
+                'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1000&q=80',
+                'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=80',
+                'https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1000&q=80'
+            ];
+            const randomImg = fallbackImages[Math.floor(Math.random() * fallbackImages.length)];
+
+            const newCar = {
+                id: Date.now(),
+                status,
+                brand,
+                model,
+                year,
+                km,
+                price,
+                fuel,
+                transmission,
+                hp,
+                engine: fuel === 'Elektrik' ? 'Elektrikli' : '1998 cc',
+                drive: 'Otomatik Çekiş',
+                color,
+                location,
+                badgeNote: status === 'Sıfır' ? '0 KM • Yeni İlan' : 'Ekspertizli • Yeni İlan',
+                image: customImage || randomImg,
+                reportTitle: status === 'Sıfır' ? 'Garanti & Donanım Paketi' : 'Ekspertiz & Tramer Raporu',
+                reportDetails
+            };
+
+            carsData.unshift(newCar);
+            populateBrandFilter();
+            resetAllFilters();
+            closeAddModal();
+            document.getElementById('add-car-form').reset();
+            showToast(`${brand} ${model} ilanı EMR Cars vitrininde yayınlandı!`, 'success');
+        }
+
+        // Mobil Menü Aç/Kapat
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Özel Bildirim Mesajı (Toast - Aydınlık Tema)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColor = type === 'success' ? 'border-blue-300' : 'border-slate-300';
+            const icon = type === 'success' ? 'fa-circle-check text-blue-600' : 'fa-circle-info text-slate-700';
+
+            toast.className = `pointer-events-auto bg-white border ${borderColor} text-slate-900 px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm max-w-sm transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base shrink-0"></i>
+                <span class="font-medium leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Modal Dışına Tıklayınca Kapatma
+        window.addEventListener('click', (e) => {
+            const detailModal = document.getElementById('detail-modal');
+            const addModal = document.getElementById('add-modal');
+            if (e.target === detailModal) closeDetailModal();
+            if (e.target === addModal) closeAddModal();
+        });
+    </script>
+</body>
+</html>
